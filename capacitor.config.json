@@ -1,0 +1,11 @@
+{
+  "appId": "com.letreview.student",
+  "appName": "LET Review",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": true
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

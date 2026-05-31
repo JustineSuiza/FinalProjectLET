@@ -197,11 +197,13 @@ export function QuizResult() {
                         })}
                       </div>
 
-                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                        <p className="text-sm text-blue-900">
-                          <span className="font-medium">Explanation:</span> {question.explanation}
-                        </p>
-                      </div>
+                      {question.explanation?.trim() && (
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                          <p className="text-sm text-blue-900">
+                            <span className="font-medium">Explanation:</span> {question.explanation}
+                          </p>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>

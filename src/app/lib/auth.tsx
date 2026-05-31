@@ -1,15 +1,19 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import { isStudentAppAccess } from './device';
+import { dbOperations, type UserRole } from './db';
+
+export type { UserRole };
 
 export interface User {
   id: string;
   email: string;
   name: string;
-  role: 'student' | 'teacher';
+  role: UserRole;
 }
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string, role: 'student' | 'teacher') => Promise<void>;
+  login: (email: string, password: string, options?: { requireRole?: UserRole }) => Promise<User>;
   logout: () => void;
   isLoading: boolean;
 }
@@ -21,7 +25,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check for stored user session
     const storedUser = localStorage.getItem('let-user');
     if (storedUser) {
       setUser(JSON.parse(storedUser));
@@ -29,25 +32,65 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoading(false);
   }, []);
 
-  const login = async (email: string, password: string, role: 'student' | 'teacher') => {
-    // Mock authentication - in production, this would call Supabase
-    await new Promise(resolve => setTimeout(resolve, 500));
+  useEffect(() => {
+    if (!user) return;
 
-    const mockUser: User = {
-      id: `${role}-${Date.now()}`,
-      email,
-      name: email.split('@')[0],
-      role,
+    const touch = () => {
+      dbOperations.recordAccountActivity(user.id).catch(() => {});
     };
 
-    setUser(mockUser);
-    localStorage.setItem('let-user', JSON.stringify(mockUser));
+    touch();
+    const interval = setInterval(touch, 60_000);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') touch();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [user?.id]);
+
+  const login = async (
+    email: string,
+    password: string,
+    options?: { requireRole?: UserRole },
+  ): Promise<User> => {
+    const account = await dbOperations.authenticateAccount(email, password);
+
+    if (!account) {
+      throw new Error('Invalid email or password.');
+    }
+
+    if (options?.requireRole && account.role !== options.requireRole) {
+      throw new Error(`This account is not registered as a ${options.requireRole}.`);
+    }
+
+    if (account.role === 'student' && !isStudentAppAccess()) {
+      throw new Error('Student login is only available on the mobile app.');
+    }
+
+    if (account.role === 'student' && options?.requireRole !== 'student') {
+      throw new Error('Students must use the mobile app to log in.');
+    }
+
+    const sessionUser: User = {
+      id: account.id,
+      email: account.email,
+      name: account.name,
+      role: account.role,
+    };
+
+    setUser(sessionUser);
+    localStorage.setItem('let-user', JSON.stringify(sessionUser));
+    return sessionUser;
   };
 
-  const logout = () => {
+  const logout = useCallback(() => {
     setUser(null);
     localStorage.removeItem('let-user');
-  };
+  }, []);
 
   return (
     <AuthContext.Provider value={{ user, login, logout, isLoading }}>
@@ -62,4 +105,15 @@ export function useAuth() {
     throw new Error('useAuth must be used within an AuthProvider');
   }
   return context;
+}
+
+export function getRoleHomePath(role: UserRole): string {
+  switch (role) {
+    case 'super-admin':
+      return '/admin/users';
+    case 'teacher':
+      return '/teacher/dashboard';
+    case 'student':
+      return '/student/dashboard';
+  }
 }

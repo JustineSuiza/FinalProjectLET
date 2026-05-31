@@ -75,16 +75,12 @@ This application provides:
 
 ### Using the Application
 
-1. **Login**: Choose student or teacher role and enter credentials
-2. **Students**: 
-   - Browse categories from dashboard
-   - Select Practice or Exam mode
-   - Answer questions and review results
-   - Track progress and performance
-3. **Teachers**:
-   - Add new questions
-   - Edit existing content
-   - Monitor question distribution
+1. **Teachers (desktop/web)**: Open the site on a laptop or desktop, log in as teacher, and manage questions using standard categories and subject dropdowns
+2. **Students (mobile app only)**: Open the site on a phone or install the PWA, log in as student, then browse categories, take practice or timed quizzes, and track progress
+3. **Access rules**:
+   - Web browser on desktop → teacher admin only
+   - Mobile / installed app → student quizzes only
+   - Questions use fixed LET categories and subjects (no free-text subject names)
 
 ## 🏗️ Technology Stack
 

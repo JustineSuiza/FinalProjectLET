@@ -11,6 +11,8 @@ import { QuizHistory } from './components/pages/student/QuizHistory';
 import { PerformanceInsights } from './components/pages/student/PerformanceInsights';
 import { TeacherDashboard } from './components/pages/teacher/TeacherDashboard';
 import { QuestionManager } from './components/pages/teacher/QuestionManager';
+import { SuperAdminLayout } from './components/layouts/SuperAdminLayout';
+import { UserManager } from './components/pages/admin/UserManager';
 import { NotFoundPage } from './components/pages/NotFoundPage';
 
 export const router = createBrowserRouter([
@@ -42,6 +44,14 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to="/teacher/dashboard" replace /> },
           { path: 'dashboard', Component: TeacherDashboard },
           { path: 'questions', Component: QuestionManager },
+        ],
+      },
+      {
+        path: 'admin',
+        Component: SuperAdminLayout,
+        children: [
+          { index: true, element: <Navigate to="/admin/users" replace /> },
+          { path: 'users', Component: UserManager },
         ],
       },
       {

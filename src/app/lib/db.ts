@@ -1,5 +1,20 @@
 import { openDB, DBSchema, IDBPDatabase } from 'idb';
 
+export type UserRole = 'student' | 'teacher' | 'super-admin';
+
+export interface Account {
+  id: string;
+  email: string;
+  name: string;
+  password: string;
+  role: UserRole;
+  active: boolean;
+  /** Updated automatically when the user logs in or uses the app. */
+  lastActiveAt?: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
 // Database schema
 interface LETReviewDB extends DBSchema {
   questions: {
@@ -19,6 +34,11 @@ interface LETReviewDB extends DBSchema {
   settings: {
     key: string;
     value: any;
+  };
+  accounts: {
+    key: string;
+    value: Account;
+    indexes: { 'by-email': string };
   };
 }
 
@@ -76,27 +96,29 @@ let dbInstance: IDBPDatabase<LETReviewDB> | null = null;
 export async function getDB() {
   if (dbInstance) return dbInstance;
 
-  dbInstance = await openDB<LETReviewDB>('let-review-db', 1, {
-    upgrade(db) {
-      // Questions store
-      const questionStore = db.createObjectStore('questions', { keyPath: 'id' });
-      questionStore.createIndex('by-category', 'category');
+  dbInstance = await openDB<LETReviewDB>('let-review-db', 2, {
+    upgrade(db, oldVersion) {
+      if (oldVersion < 1) {
+        const questionStore = db.createObjectStore('questions', { keyPath: 'id' });
+        questionStore.createIndex('by-category', 'category');
 
-      // Quiz attempts store
-      const attemptStore = db.createObjectStore('quizAttempts', { keyPath: 'id' });
-      attemptStore.createIndex('by-date', 'completedAt');
-      attemptStore.createIndex('by-category', 'category');
+        const attemptStore = db.createObjectStore('quizAttempts', { keyPath: 'id' });
+        attemptStore.createIndex('by-date', 'completedAt');
+        attemptStore.createIndex('by-category', 'category');
 
-      // User progress store
-      db.createObjectStore('userProgress', { keyPath: 'userId' });
+        db.createObjectStore('userProgress', { keyPath: 'userId' });
+        db.createObjectStore('settings', { keyPath: 'key' });
+      }
 
-      // Settings store
-      db.createObjectStore('settings', { keyPath: 'key' });
+      if (oldVersion < 2) {
+        const accountStore = db.createObjectStore('accounts', { keyPath: 'id' });
+        accountStore.createIndex('by-email', 'email', { unique: true });
+      }
     },
   });
 
-  // Initialize with mock data if empty
   await initializeMockData(dbInstance);
+  await initializeAccounts(dbInstance);
 
   return dbInstance;
 }
@@ -302,6 +324,54 @@ async function initializeMockData(db: IDBPDatabase<LETReviewDB>) {
   await tx.done;
 }
 
+async function initializeAccounts(db: IDBPDatabase<LETReviewDB>) {
+  const count = await db.count('accounts');
+  if (count > 0) return;
+
+  const now = Date.now();
+  const seedAccounts: Account[] = [
+    {
+      id: 'acc-superadmin',
+      email: 'superadmin@demo.com',
+      name: 'Super Admin',
+      password: 'admin123',
+      role: 'super-admin',
+      active: true,
+      lastActiveAt: now,
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'acc-teacher',
+      email: 'teacher@demo.com',
+      name: 'Demo Teacher',
+      password: 'teacher123',
+      role: 'teacher',
+      active: true,
+      lastActiveAt: now - 2 * 60 * 60 * 1000,
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'acc-student',
+      email: 'student@demo.com',
+      name: 'Demo Student',
+      password: 'student123',
+      role: 'student',
+      active: true,
+      lastActiveAt: now - 24 * 60 * 60 * 1000,
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+
+  const tx = db.transaction('accounts', 'readwrite');
+  for (const account of seedAccounts) {
+    await tx.store.add(account);
+  }
+  await tx.done;
+}
+
 // Database operations
 export const dbOperations = {
   // Questions
@@ -457,5 +527,59 @@ export const dbOperations = {
   async setSetting(key: string, value: any): Promise<void> {
     const db = await getDB();
     await db.put('settings', { key, value });
+  },
+
+  // Accounts (super admin user management)
+  async getAllAccounts(): Promise<Account[]> {
+    const db = await getDB();
+    return db.getAll('accounts');
+  },
+
+  async getAccountById(id: string): Promise<Account | undefined> {
+    const db = await getDB();
+    return db.get('accounts', id);
+  },
+
+  async getAccountByEmail(email: string): Promise<Account | undefined> {
+    const db = await getDB();
+    return db.getFromIndex('accounts', 'by-email', email.toLowerCase());
+  },
+
+  async authenticateAccount(email: string, password: string): Promise<Account | null> {
+    const account = await this.getAccountByEmail(email);
+    if (!account || !account.active || account.password !== password) {
+      return null;
+    }
+    await this.recordAccountActivity(account.id);
+    return (await this.getAccountById(account.id)) ?? account;
+  },
+
+  async recordAccountActivity(id: string): Promise<void> {
+    const db = await getDB();
+    const account = await db.get('accounts', id);
+    if (!account || !account.active) return;
+
+    const now = Date.now();
+    await db.put('accounts', {
+      ...account,
+      lastActiveAt: now,
+      active: true,
+      updatedAt: now,
+    });
+  },
+
+  async addAccount(account: Account): Promise<void> {
+    const db = await getDB();
+    await db.add('accounts', { ...account, email: account.email.toLowerCase() });
+  },
+
+  async updateAccount(account: Account): Promise<void> {
+    const db = await getDB();
+    await db.put('accounts', { ...account, email: account.email.toLowerCase() });
+  },
+
+  async deleteAccount(id: string): Promise<void> {
+    const db = await getDB();
+    await db.delete('accounts', id);
   },
 };
