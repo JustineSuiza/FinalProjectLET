@@ -54,60 +54,62 @@ export function StudentDashboard() {
     : 0;
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-900">Welcome back, {user?.name}!</h1>
-        <p className="text-slate-600 mt-2">Continue your LET preparation journey</p>
+      <div className="mb-6 sm:mb-8">
+        <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 break-words">
+          Welcome back, {user?.name}!
+        </h1>
+        <p className="text-sm sm:text-base text-slate-600 mt-1 sm:mt-2">Continue your LET preparation journey</p>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div className="bg-white rounded-xl p-6 border border-slate-200">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-6 sm:mb-8">
+        <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200">
           <div className="flex items-center justify-between mb-3">
-            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-              <BookOpen className="w-6 h-6 text-blue-600" />
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+              <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-slate-900">{totalAttempts}</p>
-          <p className="text-sm text-slate-600">Quizzes Taken</p>
+          <p className="text-xl sm:text-2xl font-bold text-slate-900">{totalAttempts}</p>
+          <p className="text-xs sm:text-sm text-slate-600">Quizzes Taken</p>
         </div>
 
-        <div className="bg-white rounded-xl p-6 border border-slate-200">
+        <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200">
           <div className="flex items-center justify-between mb-3">
-            <div className="w-12 h-12 bg-emerald-100 rounded-lg flex items-center justify-center">
-              <TrendingUp className="w-6 h-6 text-emerald-600" />
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-emerald-100 rounded-lg flex items-center justify-center">
+              <TrendingUp className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-600" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-slate-900">{averageScore.toFixed(1)}%</p>
-          <p className="text-sm text-slate-600">Average Score</p>
+          <p className="text-xl sm:text-2xl font-bold text-slate-900">{averageScore.toFixed(1)}%</p>
+          <p className="text-xs sm:text-sm text-slate-600">Average Score</p>
         </div>
 
-        <div className="bg-white rounded-xl p-6 border border-slate-200">
+        <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200">
           <div className="flex items-center justify-between mb-3">
-            <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
-              <Flame className="w-6 h-6 text-orange-600" />
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+              <Flame className="w-5 h-5 sm:w-6 sm:h-6 text-orange-600" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-slate-900">{progress?.dailyStreak || 0}</p>
-          <p className="text-sm text-slate-600">Day Streak</p>
+          <p className="text-xl sm:text-2xl font-bold text-slate-900">{progress?.dailyStreak || 0}</p>
+          <p className="text-xs sm:text-sm text-slate-600">Day Streak</p>
         </div>
 
-        <div className="bg-white rounded-xl p-6 border border-slate-200">
+        <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200">
           <div className="flex items-center justify-between mb-3">
-            <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-              <Award className="w-6 h-6 text-purple-600" />
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+              <Award className="w-5 h-5 sm:w-6 sm:h-6 text-purple-600" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-slate-900">{progress?.badges.length || 0}</p>
-          <p className="text-sm text-slate-600">Badges Earned</p>
+          <p className="text-xl sm:text-2xl font-bold text-slate-900">{progress?.badges.length || 0}</p>
+          <p className="text-xs sm:text-sm text-slate-600">Badges Earned</p>
         </div>
       </div>
 
       {/* Categories */}
-      <div className="mb-8">
-        <h2 className="text-xl font-bold text-slate-900 mb-4">Review by Category</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="mb-6 sm:mb-8">
+        <h2 className="text-lg sm:text-xl font-bold text-slate-900 mb-3 sm:mb-4">Review by Category</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {categories.map((category) => {
             const stats = progress?.categoryStats[category.id];
             const colorClasses = {
@@ -120,7 +122,7 @@ export function StudentDashboard() {
               <Link
                 key={category.id}
                 to={`/student/quiz/${category.id}`}
-                className={`bg-gradient-to-br ${colorClasses[category.color as keyof typeof colorClasses]} text-white rounded-xl p-6 transition-all hover:shadow-lg group`}
+                className={`bg-gradient-to-br ${colorClasses[category.color as keyof typeof colorClasses]} text-white rounded-xl p-4 sm:p-6 transition-all hover:shadow-lg group`}
               >
                 <div className="flex items-start justify-between mb-4">
                   <div className="text-4xl">{category.icon}</div>
@@ -147,13 +149,13 @@ export function StudentDashboard() {
       </div>
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
         <Link
           to="/student/history"
-          className="bg-white rounded-xl p-6 border border-slate-200 hover:border-slate-300 transition-all group"
+          className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 hover:border-slate-300 transition-all group"
         >
-          <div className="flex items-center justify-between">
-            <div>
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
               <h3 className="font-bold text-slate-900 mb-1">Quiz History</h3>
               <p className="text-sm text-slate-600">View your past attempts and scores</p>
             </div>
@@ -163,10 +165,10 @@ export function StudentDashboard() {
 
         <Link
           to="/student/performance"
-          className="bg-white rounded-xl p-6 border border-slate-200 hover:border-slate-300 transition-all group"
+          className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 hover:border-slate-300 transition-all group"
         >
-          <div className="flex items-center justify-between">
-            <div>
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
               <h3 className="font-bold text-slate-900 mb-1">Performance Insights</h3>
               <p className="text-sm text-slate-600">Analyze your strengths and weaknesses</p>
             </div>

@@ -1,7 +1,7 @@
 /** Viewport breakpoint aligned with mobile student app layout. */
 const MOBILE_MAX_WIDTH = 767;
 
-function isCapacitorNative(): boolean {
+export function isCapacitorNative(): boolean {
   if (typeof window === 'undefined') return false;
   const cap = (window as Window & { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
   return cap?.isNativePlatform?.() === true;

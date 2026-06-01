@@ -25,14 +25,13 @@ const categoryMeta: Record<
 
 export function QuizCategories() {
   return (
-    <div className="p-8">
-      <div className="max-w-5xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-slate-900">Choose a Category</h1>
-          <p className="text-slate-600 mt-2">Select a category to start your quiz</p>
+    <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Choose a Category</h1>
+          <p className="text-sm sm:text-base text-slate-600 mt-1 sm:mt-2">Select a category to start your quiz</p>
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6">
           {QUESTION_CATEGORIES.map((category) => {
             const meta = categoryMeta[category.id];
             const Icon = meta.icon;
@@ -64,22 +63,22 @@ export function QuizCategories() {
               <Link
                 key={category.id}
                 to={`/student/quiz/${category.id}`}
-                className={`block bg-white rounded-xl p-6 border-2 ${colors.border} ${colors.hover} transition-all hover:shadow-lg`}
+                className={`block bg-white rounded-xl p-4 sm:p-6 border-2 ${colors.border} ${colors.hover} transition-all hover:shadow-lg`}
               >
-                <div className="flex items-start gap-4">
+                <div className="flex flex-col sm:flex-row items-start gap-3 sm:gap-4">
                   <div
-                    className={`w-16 h-16 ${colors.bg} rounded-xl flex items-center justify-center flex-shrink-0`}
+                    className={`w-12 h-12 sm:w-16 sm:h-16 ${colors.bg} rounded-xl flex items-center justify-center shrink-0`}
                   >
-                    <Icon className={`w-8 h-8 ${colors.text}`} />
+                    <Icon className={`w-6 h-6 sm:w-8 sm:h-8 ${colors.text}`} />
                   </div>
-                  <div className="flex-1">
-                    <h3 className="text-xl font-bold text-slate-900 mb-2">{category.label}</h3>
-                    <p className="text-slate-600 mb-4">{meta.description}</p>
-                    <div className="flex flex-wrap gap-2">
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-1 sm:mb-2">{category.label}</h3>
+                    <p className="text-sm sm:text-base text-slate-600 mb-3 sm:mb-4">{meta.description}</p>
+                    <div className="flex flex-wrap gap-1.5 sm:gap-2">
                       {topics.map((topic) => (
                         <span
                           key={topic}
-                          className="px-3 py-1 bg-slate-100 text-slate-700 rounded-full text-sm"
+                          className="px-2.5 py-0.5 sm:px-3 sm:py-1 bg-slate-100 text-slate-700 rounded-full text-xs sm:text-sm"
                         >
                           {topic}
                         </span>
@@ -91,7 +90,6 @@ export function QuizCategories() {
             );
           })}
         </div>
-      </div>
     </div>
   );
 }

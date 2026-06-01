@@ -14,6 +14,7 @@ export interface User {
 interface AuthContextType {
   user: User | null;
   login: (email: string, password: string, options?: { requireRole?: UserRole }) => Promise<User>;
+  registerStudent: (name: string, email: string, password: string) => Promise<User>;
   logout: () => void;
   isLoading: boolean;
 }
@@ -87,13 +88,66 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return sessionUser;
   };
 
+  const registerStudent = async (
+    name: string,
+    email: string,
+    password: string,
+  ): Promise<User> => {
+    if (!isStudentAppAccess()) {
+      throw new Error('Student registration is only available on the mobile app.');
+    }
+
+    const trimmedName = name.trim();
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (!trimmedName) {
+      throw new Error('Full name is required.');
+    }
+
+    if (password.length < 6) {
+      throw new Error('Password must be at least 6 characters.');
+    }
+
+    await dbOperations.syncAccounts();
+    const existing = await dbOperations.getAccountByEmail(normalizedEmail);
+    if (existing) {
+      throw new Error('An account with this email already exists.');
+    }
+
+    const now = Date.now();
+    const account = {
+      id: `acc-${now}`,
+      name: trimmedName,
+      email: normalizedEmail,
+      password,
+      role: 'student' as const,
+      active: true,
+      lastActiveAt: now,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    const saved = await dbOperations.addAccount(account);
+
+    const sessionUser: User = {
+      id: saved.id,
+      email: saved.email,
+      name: saved.name,
+      role: saved.role,
+    };
+
+    setUser(sessionUser);
+    localStorage.setItem('let-user', JSON.stringify(sessionUser));
+    return sessionUser;
+  };
+
   const logout = useCallback(() => {
     setUser(null);
     localStorage.removeItem('let-user');
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, isLoading }}>
+    <AuthContext.Provider value={{ user, login, registerStudent, logout, isLoading }}>
       {children}
     </AuthContext.Provider>
   );

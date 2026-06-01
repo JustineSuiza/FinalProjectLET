@@ -1,7 +1,7 @@
 import { Outlet, NavLink, useNavigate } from 'react-router';
 import { useAuth } from '../../lib/auth';
 import { useEffect } from 'react';
-import { LayoutDashboard, FileQuestion, LogOut } from 'lucide-react';
+import { LayoutDashboard, FileQuestion, LogOut, GraduationCap } from 'lucide-react';
 
 export function TeacherLayout() {
   const { user, logout } = useAuth();
@@ -22,6 +22,7 @@ export function TeacherLayout() {
   const navItems = [
     { to: '/teacher/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
     { to: '/teacher/questions', icon: FileQuestion, label: 'Manage Questions' },
+    { to: '/teacher/students', icon: GraduationCap, label: 'Students Enrolled' },
   ];
 
   const handleLogout = () => {

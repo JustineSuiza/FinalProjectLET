@@ -34,14 +34,12 @@ export function PerformanceInsights() {
 
   if (!progress || Object.keys(progress.categoryStats).length === 0) {
     return (
-      <div className="p-8">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center py-12 bg-white rounded-xl border border-slate-200">
+      <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
+          <div className="text-center py-10 sm:py-12 bg-white rounded-xl border border-slate-200">
             <TrendingUp className="w-16 h-16 text-slate-300 mx-auto mb-4" />
             <p className="text-xl text-slate-600 mb-2">No performance data yet</p>
             <p className="text-slate-500 mb-6">Take some quizzes to see your insights</p>
           </div>
-        </div>
       </div>
     );
   }
@@ -87,75 +85,74 @@ export function PerformanceInsights() {
   const overallAccuracy = totalQuestions > 0 ? (totalCorrect / totalQuestions) * 100 : 0;
 
   return (
-    <div className="p-8">
-      <div className="max-w-6xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-slate-900">Performance Insights</h1>
-          <p className="text-slate-600 mt-2">Track your progress and identify areas for improvement</p>
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Performance Insights</h1>
+          <p className="text-sm sm:text-base text-slate-600 mt-1 sm:mt-2">Track your progress and identify areas for improvement</p>
         </div>
 
         {/* Overview Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white rounded-xl p-6 border border-slate-200">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                <Target className="w-5 h-5 text-blue-600" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-6 sm:mb-8">
+          <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200">
+            <div className="flex items-center gap-2 sm:gap-3 mb-2">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 bg-blue-100 rounded-lg flex items-center justify-center shrink-0">
+                <Target className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" />
               </div>
-              <div>
-                <p className="text-2xl font-bold text-slate-900">{overallAccuracy.toFixed(1)}%</p>
-                <p className="text-sm text-slate-600">Overall Accuracy</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-xl p-6 border border-slate-200">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center">
-                <BookOpen className="w-5 h-5 text-emerald-600" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-slate-900">{totalQuestions}</p>
-                <p className="text-sm text-slate-600">Total Questions</p>
+              <div className="min-w-0">
+                <p className="text-lg sm:text-2xl font-bold text-slate-900">{overallAccuracy.toFixed(1)}%</p>
+                <p className="text-xs sm:text-sm text-slate-600">Overall Accuracy</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-6 border border-slate-200">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                <Award className="w-5 h-5 text-purple-600" />
+          <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200">
+            <div className="flex items-center gap-2 sm:gap-3 mb-2">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 bg-emerald-100 rounded-lg flex items-center justify-center shrink-0">
+                <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600" />
               </div>
-              <div>
-                <p className="text-2xl font-bold text-slate-900">{progress.badges.length}</p>
-                <p className="text-sm text-slate-600">Badges Earned</p>
+              <div className="min-w-0">
+                <p className="text-lg sm:text-2xl font-bold text-slate-900">{totalQuestions}</p>
+                <p className="text-xs sm:text-sm text-slate-600">Total Questions</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-6 border border-slate-200">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                <TrendingUp className="w-5 h-5 text-orange-600" />
+          <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200">
+            <div className="flex items-center gap-2 sm:gap-3 mb-2">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 bg-purple-100 rounded-lg flex items-center justify-center shrink-0">
+                <Award className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600" />
               </div>
-              <div>
-                <p className="text-2xl font-bold text-slate-900">{progress.dailyStreak}</p>
-                <p className="text-sm text-slate-600">Day Streak</p>
+              <div className="min-w-0">
+                <p className="text-lg sm:text-2xl font-bold text-slate-900">{progress.badges.length}</p>
+                <p className="text-xs sm:text-sm text-slate-600">Badges Earned</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200">
+            <div className="flex items-center gap-2 sm:gap-3 mb-2">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 bg-orange-100 rounded-lg flex items-center justify-center shrink-0">
+                <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-orange-600" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-lg sm:text-2xl font-bold text-slate-900">{progress.dailyStreak}</p>
+                <p className="text-xs sm:text-sm text-slate-600">Day Streak</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Charts */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mb-6 sm:mb-8">
           {/* Bar Chart */}
-          <div className="bg-white rounded-xl p-6 border border-slate-200">
-            <h3 className="font-bold text-slate-900 mb-4">Average Score by Category</h3>
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={chartData}>
+          <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 min-w-0">
+            <h3 className="font-bold text-slate-900 mb-4 text-sm sm:text-base">Average Score by Category</h3>
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={chartData} margin={{ left: -10, right: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="category" />
-                <YAxis domain={[0, 100]} />
+                <XAxis dataKey="category" tick={{ fontSize: 11 }} interval={0} angle={-20} textAnchor="end" height={50} />
+                <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} width={30} />
                 <Tooltip />
                 <Bar dataKey="score" fill="#3b82f6" radius={[8, 8, 0, 0]} />
               </BarChart>
@@ -163,9 +160,9 @@ export function PerformanceInsights() {
           </div>
 
           {/* Pie Chart */}
-          <div className="bg-white rounded-xl p-6 border border-slate-200">
-            <h3 className="font-bold text-slate-900 mb-4">Quiz Distribution</h3>
-            <ResponsiveContainer width="100%" height={300}>
+          <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 min-w-0">
+            <h3 className="font-bold text-slate-900 mb-4 text-sm sm:text-base">Quiz Distribution</h3>
+            <ResponsiveContainer width="100%" height={220}>
               <PieChart>
                 <Pie
                   data={pieData}
@@ -173,7 +170,7 @@ export function PerformanceInsights() {
                   cy="50%"
                   labelLine={false}
                   label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                  outerRadius={100}
+                  outerRadius={70}
                   fill="#8884d8"
                   dataKey="value"
                 >
@@ -188,9 +185,9 @@ export function PerformanceInsights() {
         </div>
 
         {/* Strengths and Weaknesses */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mb-6 sm:mb-8">
           {/* Strengths */}
-          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-6">
+          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 sm:p-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center">
                 <TrendingUp className="w-5 h-5 text-emerald-600" />
@@ -212,7 +209,7 @@ export function PerformanceInsights() {
           </div>
 
           {/* Weaknesses */}
-          <div className="bg-orange-50 border border-orange-200 rounded-xl p-6">
+          <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 sm:p-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
                 <TrendingDown className="w-5 h-5 text-orange-600" />
@@ -235,14 +232,14 @@ export function PerformanceInsights() {
         </div>
 
         {/* Recommendations */}
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-6">
+        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 sm:p-6">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-              <Lightbulb className="w-5 h-5 text-blue-600" />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 bg-blue-100 rounded-lg flex items-center justify-center shrink-0">
+              <Lightbulb className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" />
             </div>
-            <div>
-              <h3 className="font-bold text-blue-900 mb-3">Recommendations</h3>
-              <ul className="space-y-2 text-blue-800">
+            <div className="min-w-0">
+              <h3 className="font-bold text-blue-900 mb-3 text-sm sm:text-base">Recommendations</h3>
+              <ul className="space-y-2 text-sm sm:text-base text-blue-800">
                 {weakCategories.length > 0 && (
                   <li className="flex items-start gap-2">
                     <span className="text-blue-600 mt-1">•</span>
@@ -271,7 +268,6 @@ export function PerformanceInsights() {
             </div>
           </div>
         </div>
-      </div>
     </div>
   );
 }

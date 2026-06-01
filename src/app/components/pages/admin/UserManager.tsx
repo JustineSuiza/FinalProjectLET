@@ -54,6 +54,7 @@ export function UserManager() {
   }, [accounts, searchTerm, roleFilter]);
 
   const loadAccounts = async () => {
+    await dbOperations.syncAccounts();
     const all = await dbOperations.getAllAccounts();
     setAccounts(all.sort((a, b) => b.createdAt - a.createdAt));
     setIsLoading(false);

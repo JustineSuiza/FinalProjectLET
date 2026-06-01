@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router';
+import { useParams, useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '../../../lib/auth';
 import { dbOperations, Question, QuizAttempt } from '../../../lib/db';
 import { Clock, AlertCircle, CheckCircle2 } from 'lucide-react';
 
 export function QuizPage() {
   const { category } = useParams<{ category: string }>();
+  const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -14,13 +15,34 @@ export function QuizPage() {
   const [answers, setAnswers] = useState<Map<string, number>>(new Map());
   const [startTime] = useState(Date.now());
   const [questionStartTime, setQuestionStartTime] = useState(Date.now());
-  const [timeLeft, setTimeLeft] = useState(1800); // 30 minutes in seconds
+  const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const [mode, setMode] = useState<'practice' | 'timed' | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     loadQuestions();
   }, [category]);
+
+  useEffect(() => {
+    if (!category) return;
+
+    if (category === 'mock-full' && questions.length > 0 && mode === null) {
+      setMode('timed');
+      setQuestionStartTime(Date.now());
+      setTimeLeft(3 * 60 * 60);
+      return;
+    }
+
+    if (
+      searchParams.get('mode') === 'timed' &&
+      questions.length > 0 &&
+      mode === null
+    ) {
+      setMode('timed');
+      setQuestionStartTime(Date.now());
+      setTimeLeft(30 * 60);
+    }
+  }, [questions, searchParams, mode, category]);
 
   useEffect(() => {
     if (mode === 'timed' && timeLeft > 0) {
@@ -38,8 +60,40 @@ export function QuizPage() {
     }
   }, [mode, timeLeft]);
 
+    const buildRandomSet = (source: Question[], targetCount: number) => {
+    if (source.length === 0) return [];
+    const result: Question[] = [];
+    const pool = [...source];
+
+    while (result.length < targetCount) {
+      if (pool.length === 0) {
+        pool.push(...source);
+      }
+      const index = Math.floor(Math.random() * pool.length);
+      result.push(pool.splice(index, 1)[0]);
+    } 
+    return result;
+  };
+
   const loadQuestions = async () => {
     if (!category) return;
+
+    if (category === 'mock-full') {
+      const count = Number(searchParams.get('count')) || 150;
+      const allQuestions = await dbOperations.getAllQuestions();
+      const questionsToUse = buildRandomSet(allQuestions, count);
+      setQuestions(questionsToUse);
+      setIsLoading(false);
+      return;
+    }
+
+     if (category === 'random') {
+      const allQuestions = await dbOperations.getAllQuestions();
+      const questionsToUse = buildRandomSet(allQuestions, 10);
+      setQuestions(questionsToUse);
+      setIsLoading(false);
+      return;
+    }
 
     const randomQuestions = await dbOperations.getRandomQuestions(category, 10);
     setQuestions(randomQuestions);
@@ -49,6 +103,9 @@ export function QuizPage() {
   const handleModeSelect = (selectedMode: 'practice' | 'timed') => {
     setMode(selectedMode);
     setQuestionStartTime(Date.now());
+    if (selectedMode === 'timed' && !timeLeft) {
+      setTimeLeft(30 * 60);
+    }
   };
 
   const handleAnswer = (optionIndex: number) => {
@@ -92,11 +149,12 @@ export function QuizPage() {
       score,
       totalQuestions: questions.length,
       mode: mode || 'practice',
-      duration: mode === 'timed' ? 1800 - timeLeft : undefined,
+      duration: mode === 'timed' ? ((category === 'mock-full' ? 3 * 60 * 60 : 30 * 60) - (timeLeft ?? 0)) : undefined,
       completedAt: Date.now(),
     };
 
     await dbOperations.saveQuizAttempt(attempt);
+    await dbOperations.uploadLocalQuizAttempts(user.id);
     navigate(`/student/result/${attemptId}`);
   };
 
@@ -131,44 +189,23 @@ export function QuizPage() {
   // Mode selection screen
   if (!mode) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-8 bg-slate-50">
-        <div className="max-w-2xl w-full">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-slate-900 mb-2">Choose Quiz Mode</h1>
-            <p className="text-slate-600">Select how you want to take this quiz</p>
+      <div className="p-4 sm:p-6 lg:p-8">
+        <div className="max-w-2xl mx-auto w-full">
+          <div className="text-center mb-6 sm:mb-8">
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Ready to take the quiz?</h1>
+            <p className="text-sm sm:text-base text-slate-600">This quiz has no time limit.</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
             <button
               onClick={() => handleModeSelect('practice')}
-              className="bg-white rounded-xl p-8 border-2 border-slate-200 hover:border-blue-500 transition-all text-left group"
+              className="bg-white w-full rounded-xl p-5 sm:p-8 border-2 border-slate-200 hover:border-blue-500 transition-all text-left group"
             >
               <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
                 <CheckCircle2 className="w-6 h-6 text-blue-600" />
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-2">Practice Mode</h3>
-              <p className="text-slate-600 mb-4">Take your time to learn and understand each question</p>
-              <ul className="space-y-2 text-sm text-slate-600">
-                <li>• No time limit</li>
-                <li>• {questions.length} questions</li>
-                <li>• Review answers after submission</li>
-              </ul>
-            </button>
-
-            <button
-              onClick={() => handleModeSelect('timed')}
-              className="bg-white rounded-xl p-8 border-2 border-slate-200 hover:border-orange-500 transition-all text-left group"
-            >
-              <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-4">
-                <Clock className="w-6 h-6 text-orange-600" />
-              </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-2">Exam Simulation</h3>
-              <p className="text-slate-600 mb-4">Practice under exam conditions with time pressure</p>
-              <ul className="space-y-2 text-sm text-slate-600">
-                <li>• 30-minute time limit</li>
-                <li>• {questions.length} questions</li>
-                <li>• Auto-submit when time ends</li>
-              </ul>
+              <h3 className="text-xl font-bold text-slate-900 mb-2">Take Quiz</h3>
+              <p className="text-slate-600 mb-4">No time limit · {questions.length} questions</p>
             </button>
           </div>
         </div>
@@ -181,19 +218,19 @@ export function QuizPage() {
   const progress = ((currentIndex + 1) / questions.length) * 100;
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-w-0">
       {/* Header */}
       <div className="bg-white border-b border-slate-200 sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto px-8 py-4">
-          <div className="flex items-center justify-between mb-3">
-            <div>
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
+          <div className="flex items-start sm:items-center justify-between gap-2 mb-3">
+            <div className="min-w-0">
               <p className="text-sm text-slate-600">
                 Question {currentIndex + 1} of {questions.length}
               </p>
-              <p className="text-xs text-slate-500 mt-1">{currentQuestion.subcategory}</p>
+              <p className="text-xs text-slate-500 mt-0.5 truncate">{currentQuestion.subcategory}</p>
             </div>
             {mode === 'timed' && (
-              <div className={`flex items-center gap-2 px-4 py-2 rounded-lg ${timeLeft < 300 ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'}`}>
+              <div className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-sm ${timeLeft < 300 ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'}`}>
                 <Clock className="w-4 h-4" />
                 <span className="font-medium">{formatTime(timeLeft)}</span>
               </div>
@@ -209,42 +246,42 @@ export function QuizPage() {
       </div>
 
       {/* Question */}
-      <div className="max-w-4xl mx-auto px-8 py-8">
-        <div className="bg-white rounded-xl p-8 shadow-sm border border-slate-200 mb-6">
-          <h2 className="text-xl text-slate-900 mb-6">{currentQuestion.question}</h2>
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
+        <div className="bg-white rounded-xl p-4 sm:p-6 lg:p-8 shadow-sm border border-slate-200 mb-4 sm:mb-6">
+          <h2 className="text-base sm:text-lg lg:text-xl text-slate-900 mb-4 sm:mb-6 break-words">{currentQuestion.question}</h2>
 
           {currentQuestion.image && (
             <img
               src={currentQuestion.image}
               alt="Question illustration"
-              className="max-w-md mx-auto mb-6 rounded-lg"
+              className="w-full max-w-md mx-auto mb-4 sm:mb-6 rounded-lg"
             />
           )}
 
-          <div className="space-y-3">
+          <div className="space-y-2 sm:space-y-3">
             {currentQuestion.options.map((option, index) => (
               <button
                 key={index}
                 onClick={() => handleAnswer(index)}
-                className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
+                className={`w-full text-left p-3 sm:p-4 rounded-lg border-2 transition-all ${
                   currentAnswer === index
                     ? 'border-blue-500 bg-blue-50'
                     : 'border-slate-200 hover:border-slate-300 bg-white'
                 }`}
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-start gap-3">
                   <div
-                    className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
+                    className={`w-5 h-5 sm:w-6 sm:h-6 mt-0.5 rounded-full border-2 flex items-center justify-center shrink-0 ${
                       currentAnswer === index
                         ? 'border-blue-500 bg-blue-500'
                         : 'border-slate-300'
                     }`}
                   >
                     {currentAnswer === index && (
-                      <div className="w-2 h-2 bg-white rounded-full" />
+                      <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-white rounded-full" />
                     )}
                   </div>
-                  <span className={currentAnswer === index ? 'text-blue-900' : 'text-slate-700'}>
+                  <span className={`text-sm sm:text-base break-words ${currentAnswer === index ? 'text-blue-900' : 'text-slate-700'}`}>
                     {option}
                   </span>
                 </div>
@@ -253,17 +290,9 @@ export function QuizPage() {
           </div>
         </div>
 
-        {/* Navigation */}
-        <div className="flex items-center justify-between">
-          <button
-            onClick={handlePrevious}
-            disabled={currentIndex === 0}
-            className="px-6 py-3 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-          >
-            Previous
-          </button>
-
-          <div className="flex gap-2">
+        {/* Question navigator */}
+        <div className="overflow-x-auto -mx-1 px-1 pb-2 mb-4">
+          <div className="flex gap-1.5 min-w-max sm:justify-center">
             {questions.map((_, index) => (
               <button
                 key={index}
@@ -271,7 +300,7 @@ export function QuizPage() {
                   setCurrentIndex(index);
                   setQuestionStartTime(Date.now());
                 }}
-                className={`w-8 h-8 rounded-lg text-sm font-medium transition-all ${
+                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg text-xs sm:text-sm font-medium transition-all shrink-0 ${
                   index === currentIndex
                     ? 'bg-blue-600 text-white'
                     : answers.has(questions[index].id)
@@ -283,18 +312,29 @@ export function QuizPage() {
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Navigation */}
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <button
+            onClick={handlePrevious}
+            disabled={currentIndex === 0}
+            className="px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm sm:text-base"
+          >
+            Previous
+          </button>
 
           {currentIndex === questions.length - 1 ? (
             <button
               onClick={handleSubmit}
-              className="px-6 py-3 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-all"
+              className="px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-all text-sm sm:text-base font-medium"
             >
               Submit Quiz
             </button>
           ) : (
             <button
               onClick={handleNext}
-              className="px-6 py-3 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all"
+              className="px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all text-sm sm:text-base font-medium"
             >
               Next
             </button>

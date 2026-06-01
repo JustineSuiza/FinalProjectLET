@@ -1,4 +1,46 @@
 import { openDB, DBSchema, IDBPDatabase } from 'idb';
+import {
+  fetchAccountsFromServer,
+  pushAccountToServer,
+  deleteAccountFromServer,
+} from './accountSync';
+import {
+  fetchQuizAttemptsFromServer,
+  pushQuizAttemptToServer,
+} from './quizAttemptSync';
+
+async function mergeQuizAttemptsIntoLocal(attempts: QuizAttempt[]): Promise<void> {
+  const db = await getDB();
+  const tx = db.transaction('quizAttempts', 'readwrite');
+  for (const attempt of attempts) {
+    await tx.store.put(attempt);
+  }
+  await tx.done;
+}
+
+async function syncAccountsFromServer(): Promise<boolean> {
+  const remote = await fetchAccountsFromServer();
+  if (!remote) return false;
+
+  const db = await getDB();
+  const tx = db.transaction('accounts', 'readwrite');
+  for (const account of remote) {
+    await tx.store.put({ ...account, email: account.email.toLowerCase() });
+  }
+  await tx.done;
+  return true;
+}
+
+async function syncQuizAttemptsFromServer(): Promise<boolean> {
+  const remote = await fetchQuizAttemptsFromServer();
+  if (!remote) return false;
+  await mergeQuizAttemptsIntoLocal(remote);
+  return true;
+}
+
+function sortAttempts(attempts: QuizAttempt[]) {
+  return [...attempts].sort((a, b) => b.completedAt - a.completedAt);
+}
 
 export type UserRole = 'student' | 'teacher' | 'super-admin';
 
@@ -407,18 +449,56 @@ export const dbOperations = {
   },
 
   // Quiz attempts
+  async syncQuizAttempts(): Promise<boolean> {
+    return syncQuizAttemptsFromServer();
+  },
+
+  async uploadLocalQuizAttempts(userId?: string): Promise<void> {
+    const db = await getDB();
+    let local = await db.getAll('quizAttempts');
+    if (userId) {
+      local = local.filter((a) => a.userId === userId);
+    }
+    for (const attempt of local) {
+      await pushQuizAttemptToServer(attempt);
+    }
+  },
+
   async saveQuizAttempt(attempt: QuizAttempt): Promise<void> {
     const db = await getDB();
-    await db.add('quizAttempts', attempt);
+    await db.put('quizAttempts', attempt);
 
-    // Update user progress
+    await pushQuizAttemptToServer(attempt);
+
     await this.updateUserProgress(attempt);
   },
 
-  async getQuizAttempts(userId: string): Promise<QuizAttempt[]> {
+  /** Prefer server data so teachers see mobile student scores. */
+  async getStudentQuizAttempts(userId: string): Promise<QuizAttempt[]> {
+    const remote = await fetchQuizAttemptsFromServer(userId);
+    if (remote !== null) {
+      await mergeQuizAttemptsIntoLocal(remote);
+      return sortAttempts(remote);
+    }
+    await syncQuizAttemptsFromServer();
     const db = await getDB();
     const allAttempts = await db.getAll('quizAttempts');
-    return allAttempts.filter(a => a.userId === userId).sort((a, b) => b.completedAt - a.completedAt);
+    return sortAttempts(allAttempts.filter((a) => a.userId === userId));
+  },
+
+  async getQuizAttempts(userId: string): Promise<QuizAttempt[]> {
+    return this.getStudentQuizAttempts(userId);
+  },
+
+  async getAllQuizAttempts(): Promise<QuizAttempt[]> {
+    const remote = await fetchQuizAttemptsFromServer();
+    if (remote !== null) {
+      await mergeQuizAttemptsIntoLocal(remote);
+      return remote;
+    }
+    await syncQuizAttemptsFromServer();
+    const db = await getDB();
+    return db.getAll('quizAttempts');
   },
 
   async getQuizAttemptsByCategory(userId: string, category: string): Promise<QuizAttempt[]> {
@@ -530,7 +610,12 @@ export const dbOperations = {
   },
 
   // Accounts (super admin user management)
+  async syncAccounts(): Promise<boolean> {
+    return syncAccountsFromServer();
+  },
+
   async getAllAccounts(): Promise<Account[]> {
+    await syncAccountsFromServer();
     const db = await getDB();
     return db.getAll('accounts');
   },
@@ -546,6 +631,7 @@ export const dbOperations = {
   },
 
   async authenticateAccount(email: string, password: string): Promise<Account | null> {
+    await syncAccountsFromServer();
     const account = await this.getAccountByEmail(email);
     if (!account || !account.active || account.password !== password) {
       return null;
@@ -560,25 +646,43 @@ export const dbOperations = {
     if (!account || !account.active) return;
 
     const now = Date.now();
-    await db.put('accounts', {
+    const updated: Account = {
       ...account,
       lastActiveAt: now,
       active: true,
       updatedAt: now,
-    });
+    };
+    await db.put('accounts', updated);
+    void pushAccountToServer(updated, 'PUT');
   },
 
-  async addAccount(account: Account): Promise<void> {
+  async addAccount(account: Account): Promise<Account> {
+    const normalized = { ...account, email: account.email.toLowerCase() };
+    const result = await pushAccountToServer(normalized, 'POST');
+    if (!result.ok) {
+      throw new Error(result.error);
+    }
     const db = await getDB();
-    await db.add('accounts', { ...account, email: account.email.toLowerCase() });
+    const saved = { ...result.account, email: result.account.email.toLowerCase() };
+    await db.put('accounts', saved);
+    return saved;
   },
 
   async updateAccount(account: Account): Promise<void> {
+    const normalized = { ...account, email: account.email.toLowerCase(), updatedAt: Date.now() };
+    const result = await pushAccountToServer(normalized, 'PUT');
+    if (!result.ok) {
+      throw new Error(result.error);
+    }
     const db = await getDB();
-    await db.put('accounts', { ...account, email: account.email.toLowerCase() });
+    await db.put('accounts', normalized);
   },
 
   async deleteAccount(id: string): Promise<void> {
+    const deleted = await deleteAccountFromServer(id);
+    if (!deleted) {
+      throw new Error('Failed to delete account from server.');
+    }
     const db = await getDB();
     await db.delete('accounts', id);
   },

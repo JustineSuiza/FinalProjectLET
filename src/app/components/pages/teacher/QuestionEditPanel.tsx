@@ -21,6 +21,8 @@ type QuestionFormData = {
   question: string;
   options: string[];
   correctAnswer: number;
+  explanation: string;
+  image?: string;
 };
 
 type QuestionEditPanelProps = {
@@ -36,6 +38,8 @@ const emptyForm = (): QuestionFormData => ({
   question: '',
   options: ['', '', '', ''],
   correctAnswer: 0,
+  explanation: '',
+  image: undefined,
 });
 
 export function QuestionEditPanel({
@@ -63,6 +67,8 @@ export function QuestionEditPanel({
         question: editingQuestion.question,
         options: [...editingQuestion.options],
         correctAnswer: editingQuestion.correctAnswer,
+        explanation: editingQuestion.explanation || '',
+        image: editingQuestion.image,
       });
     } else {
       setFormData(emptyForm());
@@ -79,13 +85,25 @@ export function QuestionEditPanel({
     });
   };
 
+  const handleImageFile = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setFormData({ ...formData, image: reader.result });
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     const questionData: Question = {
       id: editingQuestion?.id || `q${Date.now()}`,
       ...formData,
-      explanation: '',
       difficulty: 'medium',
       createdAt: editingQuestion?.createdAt || Date.now(),
       updatedAt: Date.now(),
@@ -187,6 +205,41 @@ export function QuestionEditPanel({
               ))}
             </div>
             <p className="text-xs text-slate-500 mt-1.5">Select the correct answer with the radio button</p>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Explanation (optional)</label>
+            <textarea
+              value={formData.explanation}
+              onChange={(e) => setFormData({ ...formData, explanation: e.target.value })}
+              placeholder="Add optional explanation or reference notes"
+              rows={3}
+              className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Optional Image</label>
+            {formData.image ? (
+              <div className="mb-3 rounded-xl overflow-hidden border border-slate-200">
+                <img src={formData.image} alt="Question media preview" className="w-full object-cover" />
+              </div>
+            ) : null}
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleImageFile}
+              className="w-full text-sm text-slate-600 file:mr-4 file:rounded-full file:border-0 file:bg-emerald-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-emerald-700"
+            />
+            {formData.image && (
+              <button
+                type="button"
+                onClick={() => setFormData({ ...formData, image: undefined })}
+                className="mt-3 inline-flex items-center gap-2 px-4 py-2 text-sm border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50"
+              >
+                Remove image
+              </button>
+            )}
           </div>
 
           <DialogFooter className="gap-2 sm:gap-0 pt-2">

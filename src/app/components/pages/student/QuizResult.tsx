@@ -72,15 +72,14 @@ export function QuizResult() {
   const isPassing = attempt.score >= 70;
 
   return (
-    <div className="min-h-screen bg-slate-50 p-8">
-      <div className="max-w-4xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto w-full">
         {/* Score Card */}
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-8 text-white mb-8">
+        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-5 sm:p-8 text-white mb-6 sm:mb-8">
           <div className="text-center">
-            <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 rounded-full mb-4">
-              <Award className="w-10 h-10" />
+            <div className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 bg-white/20 rounded-full mb-4">
+              <Award className="w-8 h-8 sm:w-10 sm:h-10" />
             </div>
-            <h1 className="text-4xl font-bold mb-2">{attempt.score.toFixed(1)}%</h1>
+            <h1 className="text-3xl sm:text-4xl font-bold mb-2">{attempt.score.toFixed(1)}%</h1>
             <p className="text-blue-100 mb-6">
               {correctAnswers} out of {attempt.totalQuestions} correct
             </p>
@@ -101,8 +100,8 @@ export function QuizResult() {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-white rounded-xl p-6 border border-slate-200">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6 mb-6 sm:mb-8">
+          <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200">
             <div className="flex items-center gap-3 mb-2">
               <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600" />
@@ -114,7 +113,7 @@ export function QuizResult() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-6 border border-slate-200">
+          <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200">
             <div className="flex items-center gap-3 mb-2">
               <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
                 <XCircle className="w-5 h-5 text-red-600" />
@@ -128,7 +127,7 @@ export function QuizResult() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-6 border border-slate-200">
+          <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200">
             <div className="flex items-center gap-3 mb-2">
               <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
                 <Clock className="w-5 h-5 text-blue-600" />
@@ -142,8 +141,8 @@ export function QuizResult() {
         </div>
 
         {/* Question Review */}
-        <div className="bg-white rounded-xl p-6 border border-slate-200 mb-8">
-          <h2 className="text-xl font-bold text-slate-900 mb-6">Answer Review</h2>
+        <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 mb-6 sm:mb-8">
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 mb-4 sm:mb-6">Answer Review</h2>
           <div className="space-y-6">
             {questions.map((question, index) => {
               const result = attempt.questions[index];
@@ -161,7 +160,7 @@ export function QuizResult() {
                       )}
                     </div>
                     <div className="flex-1">
-                      <p className="font-medium text-slate-900 mb-3">
+                      <p className="font-medium text-sm sm:text-base text-slate-900 mb-3 break-words">
                         {index + 1}. {question.question}
                       </p>
 
@@ -213,22 +212,21 @@ export function QuizResult() {
         </div>
 
         {/* Actions */}
-        <div className="flex gap-4">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
           <Link
             to="/student/dashboard"
-            className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-white border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-all"
+            className="flex-1 flex items-center justify-center gap-2 px-4 sm:px-6 py-3 bg-white border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-all text-sm sm:text-base"
           >
             <Home className="w-5 h-5" />
             Dashboard
           </Link>
           <Link
             to={`/student/quiz/${attempt.category}`}
-            className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all text-center"
+            className="flex-1 px-4 sm:px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all text-center text-sm sm:text-base font-medium"
           >
             Try Again
           </Link>
         </div>
-      </div>
     </div>
   );
 }

@@ -55,19 +55,18 @@ export function QuizHistory() {
   }
 
   return (
-    <div className="p-8">
-      <div className="max-w-5xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-slate-900">Quiz History</h1>
-          <p className="text-slate-600 mt-2">Review your past quiz attempts</p>
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Quiz History</h1>
+          <p className="text-sm sm:text-base text-slate-600 mt-1 sm:mt-2">Review your past quiz attempts</p>
         </div>
 
         {/* Filter */}
-        <div className="mb-6 flex gap-3">
+        <div className="mb-4 sm:mb-6 flex flex-wrap gap-2">
           <button
             onClick={() => setFilter('all')}
-            className={`px-4 py-2 rounded-lg transition-all ${
+            className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-sm transition-all ${
               filter === 'all'
                 ? 'bg-blue-600 text-white'
                 : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'
@@ -77,7 +76,7 @@ export function QuizHistory() {
           </button>
           <button
             onClick={() => setFilter('general-education')}
-            className={`px-4 py-2 rounded-lg transition-all ${
+            className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-sm transition-all ${
               filter === 'general-education'
                 ? 'bg-blue-600 text-white'
                 : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'
@@ -87,7 +86,7 @@ export function QuizHistory() {
           </button>
           <button
             onClick={() => setFilter('professional-education')}
-            className={`px-4 py-2 rounded-lg transition-all ${
+            className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-sm transition-all ${
               filter === 'professional-education'
                 ? 'bg-blue-600 text-white'
                 : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'
@@ -97,7 +96,7 @@ export function QuizHistory() {
           </button>
           <button
             onClick={() => setFilter('major-specialization')}
-            className={`px-4 py-2 rounded-lg transition-all ${
+            className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-sm transition-all ${
               filter === 'major-specialization'
                 ? 'bg-blue-600 text-white'
                 : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'
@@ -129,12 +128,12 @@ export function QuizHistory() {
                 <Link
                   key={attempt.id}
                   to={`/student/result/${attempt.id}`}
-                  className="block bg-white rounded-xl p-6 border border-slate-200 hover:border-slate-300 transition-all"
+                  className="block bg-white rounded-xl p-4 sm:p-6 border border-slate-200 hover:border-slate-300 transition-all"
                 >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <h3 className="font-bold text-lg text-slate-900">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-2">
+                        <h3 className="font-bold text-base sm:text-lg text-slate-900">
                           {categoryNames[attempt.category] || attempt.category}
                         </h3>
                         <span className={`px-3 py-1 rounded-full text-xs font-medium ${
@@ -142,7 +141,7 @@ export function QuizHistory() {
                             ? 'bg-orange-100 text-orange-700'
                             : 'bg-blue-100 text-blue-700'
                         }`}>
-                          {attempt.mode === 'timed' ? 'Exam Mode' : 'Practice'}
+                          {attempt.mode === 'timed' ? 'Exam Mode' : 'Quiz'}
                         </span>
                       </div>
 
@@ -164,11 +163,11 @@ export function QuizHistory() {
                       </div>
                     </div>
 
-                    <div className="text-right">
-                      <div className={`text-3xl font-bold mb-1 ${isPassing ? 'text-emerald-600' : 'text-orange-600'}`}>
+                    <div className="flex sm:block items-center justify-between sm:text-right shrink-0">
+                      <div className={`text-2xl sm:text-3xl font-bold mb-0 sm:mb-1 ${isPassing ? 'text-emerald-600' : 'text-orange-600'}`}>
                         {attempt.score.toFixed(1)}%
                       </div>
-                      <p className="text-sm text-slate-600">
+                      <p className="text-xs sm:text-sm text-slate-600">
                         {attempt.questions.filter((q) => q.isCorrect).length}/{attempt.totalQuestions} correct
                       </p>
                     </div>
@@ -178,7 +177,6 @@ export function QuizHistory() {
             })}
           </div>
         )}
-      </div>
     </div>
   );
 }
